@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="description"
+      content="Planeje canteiros em escala com suas medidas. Calcule posições, confira corredores e exporte JSON, SVG e CSV. Gratuito, aberto e sem cadastro."
+    />
+    <meta name="theme-color" content="#153e3e" />
+    <title>Horta em Canteiros — planeje em escala</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <!-- THESIS: Um quadro de mutirão transforma medidas próprias em posições verificáveis, sem recomendações de cultivo.
+OWN-WORLD: Azul muito claro, tinta verde profunda, folhas brancas, etiquetas e linhas métricas; Atkinson nos títulos.
+STORY: Ver o exemplo fictício, informar terreno e espaçamentos, conferir a planta e levar o plano em arquivo.
+FIRST VIEWPORT: Cabeçalho compacto, ficha editável à esquerda, terreno grande à direita; Novo canteiro é a ação principal. Seleção liga planta e lista.
+FORM: Quadro de planejamento do mutirão, candidato 4, seeda43a1f6c; código direto nesta sessão, sem preferência permanente inferida.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
+    <noscript
+      >Ative o JavaScript para editar e calcular o planejamento. Nenhum
+      documento é enviado ao servidor.</noscript
+    >
+    <a class="skip" href="#editor">Ir ao editor</a>
+    <header class="masthead">
+      <div>
+        <h1>Horta em Canteiros</h1>
+        <p>Seu espaço, suas medidas, um plano para levar.</p>
+      </div>
+      <a href="https://github.com/martinlofranodeoliveira/horta-em-canteiros"
+        >Código aberto pela LOFRANO</a
+      >
+    </header>
+    <main id="editor">
+      <nav class="toolbar" aria-label="Ações do planejamento">
+        <button id="new-bed" class="primary" type="button">Novo canteiro</button
+        ><button id="undo" type="button" disabled>Desfazer</button
+        ><button id="redo" type="button" disabled>Refazer</button>
+        <details class="file-menu">
+          <summary>Arquivo e exportações</summary>
+          <div class="file-actions">
+            <button id="download-json" type="button">Guardar JSON</button
+            ><button id="download-svg" type="button">Exportar planta SVG</button
+            ><button id="download-csv" type="button">Exportar resumo CSV</button
+            ><label class="file-label" for="import-file"
+              >Abrir JSON<input
+                id="import-file"
+                type="file"
+                accept=".json,application/json" /></label
+            ><button id="load-example" type="button">
+              Carregar exemplo fictício</button
+            ><button id="new-plan" type="button">Começar plano vazio</button>
+          </div>
+        </details>
+        <span class="session-note"
+          >Somente nesta sessão. Guarde o JSON para continuar depois.</span
+        >
+      </nav>
+      <div id="notice" role="status" aria-live="polite">
+        Exemplo fictício: medidas e culturas apenas demonstrativas.
+      </div>
+      <section
+        id="replace-panel"
+        class="review-panel"
+        hidden
+        aria-labelledby="replace-title"
+      >
+        <h2 id="replace-title">Trocar o planejamento?</h2>
+        <p id="replace-description"></p>
+        <button id="replace-confirm" type="button" class="primary">
+          Confirmar substituição</button
+        ><button id="replace-cancel" type="button">Manter o plano atual</button>
+      </section>
+      <div class="workspace">
+        <aside class="inspector" aria-label="Medidas e canteiros">
+          <form id="bed-form" novalidate>
+            <div class="section-heading">
+              <h2 id="bed-heading">Editar canteiro</h2>
+              <span id="bed-tag"></span>
+            </div>
+            <p class="form-help">
+              Todas as medidas em centímetros (cm). Use vírgula ou ponto; até
+              uma casa decimal.
+            </p>
+            <label for="bed-label">Nome do canteiro</label
+            ><input
+              id="bed-label"
+              name="label"
+              maxlength="120"
+              required
+              autocomplete="off"
+            /><label for="bed-crop">Cultura ou identificação</label
+            ><input
+              id="bed-crop"
+              name="crop"
+              maxlength="160"
+              required
+              autocomplete="off"
+            />
+            <div class="fields">
+              <label for="bed-x"
+                >Posição X (cm)<input
+                  id="bed-x"
+                  name="xMm"
+                  inputmode="decimal"
+                  required /></label
+              ><label for="bed-y"
+                >Posição Y (cm)<input
+                  id="bed-y"
+                  name="yMm"
+                  inputmode="decimal"
+                  required /></label
+              ><label for="bed-width"
+                >Largura (cm)<input
+                  id="bed-width"
+                  name="widthMm"
+                  inputmode="decimal"
+                  required /></label
+              ><label for="bed-height"
+                >Comprimento (cm)<input
+                  id="bed-height"
+                  name="heightMm"
+                  inputmode="decimal"
+                  required
+              /></label>
+            </div>
+            <fieldset>
+              <legend>Posições de plantio</legend>
+              <div class="fields">
+                <label for="bed-column"
+                  >Entre colunas (cm)<input
+                    id="bed-column"
+                    name="columnSpacingMm"
+                    inputmode="decimal"
+                    required /></label
+                ><label for="bed-row"
+                  >Entre linhas (cm)<input
+                    id="bed-row"
+                    name="rowSpacingMm"
+                    inputmode="decimal"
+                    required
+                /></label>
+              </div>
+              <label for="bed-margin"
+                >Recuo dos centros à borda (cm)<input
+                  id="bed-margin"
+                  name="marginMm"
+                  inputmode="decimal"
+                  required
+              /></label>
+            </fieldset>
+            <label for="bed-color">Cor na planta</label
+            ><select id="bed-color" name="color">
+              <option value="leaf">Folha</option>
+              <option value="plum">Ameixa</option>
+              <option value="sun">Sol</option>
+              <option value="sky">Céu</option>
+              <option value="clay">Barro</option>
+              <option value="slate">Ardósia</option>
+            </select>
+            <p id="draft-status" class="draft-note" aria-live="polite"></p>
+            <p id="bed-error" class="error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button type="submit" class="primary" id="save-bed">
+                Aplicar medidas</button
+              ><button type="button" id="cancel-bed">Descartar edição</button
+              ><button type="button" id="delete-bed" class="danger">
+                Excluir canteiro
+              </button>
+            </div>
+          </form>
+          <details class="terrain">
+            <summary>Terreno e nome do plano</summary>
+            <form id="site-form" novalidate>
+              <label for="plan-name">Nome do planejamento</label
+              ><input id="plan-name" name="name" maxlength="160" required />
+              <div class="fields">
+                <label for="site-width"
+                  >Largura do terreno (cm)<input
+                    id="site-width"
+                    name="widthMm"
+                    inputmode="decimal"
+                    required /></label
+                ><label for="site-height"
+                  >Comprimento do terreno (cm)<input
+                    id="site-height"
+                    name="heightMm"
+                    inputmode="decimal"
+                    required
+                /></label>
+              </div>
+              <label for="site-gap"
+                >Corredor mínimo entre canteiros (cm)<input
+                  id="site-gap"
+                  name="gapMm"
+                  inputmode="decimal"
+                  required
+              /></label>
+              <p id="site-error" class="error" role="alert" hidden></p>
+              <button type="submit">Aplicar terreno</button
+              ><button id="cancel-site" type="button">
+                Descartar edição do terreno
+              </button>
+            </form>
+          </details>
+        </aside>
+        <section class="drawing" aria-labelledby="plan-heading">
+          <div class="drawing-heading">
+            <div>
+              <h2 id="plan-heading"></h2>
+              <p id="site-dimensions"></p>
+            </div>
+            <label class="zoom-label" for="zoom"
+              >Visualização<select id="zoom">
+                <option value="1">Ajustar ao espaço</option>
+                <option value="1.5">Ampliar 150%</option>
+                <option value="2">Ampliar 200%</option>
+              </select></label
+            >
+          </div>
+          <div
+            class="plan-scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Planta em escala; role horizontalmente quando ampliada"
+          >
+            <div id="plan-canvas"></div>
+          </div>
+          <p class="map-help">
+            Toque em um canteiro ou escolha na lista. Origem (0, 0) no canto
+            superior esquerdo; X para a direita, Y para baixo.
+          </p>
+          <p id="plan-summary" class="plan-summary"></p>
+          <h3>Canteiros do planejamento</h3>
+          <div id="bed-list" class="bed-list"></div>
+        </section>
+      </div>
+      <section class="method" aria-labelledby="method-heading">
+        <h2 id="method-heading">
+          O desenho é uma conta, o cultivo é uma escolha sua.
+        </h2>
+        <p>
+          Cada ponto representa um centro de plantio. A primeira posição começa
+          no recuo informado; as seguintes avançam pelos espaçamentos entre
+          colunas e linhas. Sobra de espaço permanece na borda final.
+        </p>
+        <p>
+          Os corredores usam separação horizontal ou vertical mínima. A
+          ferramenta não recomenda espécies, espaçamentos, épocas ou
+          produtividade. Verifique o terreno e as condições locais antes de
+          executar o plano.
+        </p>
+        <p>
+          Até 40 canteiros, 20 mil posições e 100 m por lado. JSON guarda o
+          plano completo; SVG leva o desenho vetorial; CSV leva um resumo por
+          canteiro. Sem salvamento automático nem recuperação após fechar a aba.
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>Horta em Canteiros · LOFRANO TECNOLOGIA · MIT</span
+      ><a
+        href="https://github.com/martinlofranodeoliveira/horta-em-canteiros#leia-primeiro"
+        >Documentação e limites</a
+      >
+    </footer>
+  </body>
+</html>

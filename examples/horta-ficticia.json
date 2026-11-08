@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "Exemplo geométrico fictício",
+  "site": {
+    "widthMm": 10000,
+    "heightMm": 7000,
+    "gapMm": 600
+  },
+  "beds": [
+    {
+      "id": "ficticio-a",
+      "label": "Canteiro fictício A",
+      "crop": "Cultura fictícia A",
+      "xMm": 600,
+      "yMm": 600,
+      "widthMm": 2200,
+      "heightMm": 1800,
+      "marginMm": 200,
+      "columnSpacingMm": 600,
+      "rowSpacingMm": 700,
+      "color": "leaf"
+    },
+    {
+      "id": "ficticio-b",
+      "label": "Canteiro fictício B",
+      "crop": "Cultura fictícia B",
+      "xMm": 3400,
+      "yMm": 600,
+      "widthMm": 2200,
+      "heightMm": 1800,
+      "marginMm": 200,
+      "columnSpacingMm": 600,
+      "rowSpacingMm": 700,
+      "color": "plum"
+    },
+    {
+      "id": "ficticio-c",
+      "label": "Canteiro fictício C",
+      "crop": "Cultura fictícia C",
+      "xMm": 6200,
+      "yMm": 600,
+      "widthMm": 2600,
+      "heightMm": 1800,
+      "marginMm": 200,
+      "columnSpacingMm": 600,
+      "rowSpacingMm": 700,
+      "color": "sun"
+    }
+  ]
+}
