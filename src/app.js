@@ -184,6 +184,24 @@ export function mountApp(document, options = {}) {
       "viewBox",
       `-300 -650 ${plan.site.widthMm + 600} ${plan.site.heightMm + 1100}`,
     );
+    const ns = "http://www.w3.org/2000/svg";
+    const grid = document.createElementNS(ns, "pattern");
+    grid.setAttribute("id", "horta-meter-grid");
+    grid.setAttribute("width", "1000");
+    grid.setAttribute("height", "1000");
+    grid.setAttribute("patternUnits", "userSpaceOnUse");
+    const tile = document.createElementNS(ns, "rect");
+    tile.setAttribute("width", "1000");
+    tile.setAttribute("height", "1000");
+    tile.setAttribute("fill", "#f2f2df");
+    tile.setAttribute("stroke", "#c3cab3");
+    tile.setAttribute("stroke-width", "9");
+    grid.append(tile);
+    const defs = document.createElementNS(ns, "defs");
+    defs.append(grid);
+    const ground = svg.querySelector(":scope > rect");
+    if (ground) ground.setAttribute("fill", "url(#horta-meter-grid)");
+    svg.prepend(defs);
     svg.setAttribute("role", "group");
     svg.setAttribute("aria-label", "Planta em escala do planejamento");
     for (const group of svg.querySelectorAll("[data-bed-id]")) {
@@ -197,8 +215,26 @@ export function mountApp(document, options = {}) {
       if (id === selected) group.classList.add("selected");
     }
     byId("plan-canvas").replaceChildren(svg);
-    byId("plan-summary").textContent =
-      `${plan.beds.length} canteiro${plan.beds.length === 1 ? "" : "s"} · ${result.totalPlants.toLocaleString("pt-BR")} posições · ${(result.bedAreaMm2 / 1000000).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} m² de canteiros · ${(result.freeAreaMm2 / 1000000).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} m² fora dos canteiros`;
+    const squareMetres = (area) =>
+      (area / 1000000).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) +
+      " m²";
+    const metrics = [
+      ["Canteiros", plan.beds.length.toLocaleString("pt-BR")],
+      ["Posições", result.totalPlants.toLocaleString("pt-BR")],
+      ["Área de canteiros", squareMetres(result.bedAreaMm2)],
+      ["Área livre", squareMetres(result.freeAreaMm2)],
+    ];
+    byId("plan-summary").replaceChildren(
+      ...metrics.map(([label, value]) => {
+        const group = document.createElement("div");
+        const title = document.createElement("dt");
+        const number = document.createElement("dd");
+        title.textContent = label;
+        number.textContent = value;
+        group.append(title, number);
+        return group;
+      }),
+    );
     const list = byId("bed-list");
     list.replaceChildren();
     if (!plan.beds.length) {

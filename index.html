@@ -11,32 +11,39 @@
       name="description"
       content="Planeje canteiros em escala com suas medidas. Calcule posições, confira corredores e exporte JSON, SVG e CSV. Gratuito, aberto e sem cadastro."
     />
-    <meta name="theme-color" content="#153e3e" />
+    <meta name="theme-color" content="#143f2e" />
     <title>Horta em Canteiros — planeje em escala</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./src/styles.css" />
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
-    <!-- THESIS: Um quadro de mutirão transforma medidas próprias em posições verificáveis, sem recomendações de cultivo.
-OWN-WORLD: Azul muito claro, tinta verde profunda, folhas brancas, etiquetas e linhas métricas; Atkinson nos títulos.
-STORY: Ver o exemplo fictício, informar terreno e espaçamentos, conferir a planta e levar o plano em arquivo.
-FIRST VIEWPORT: Cabeçalho compacto, ficha editável à esquerda, terreno grande à direita; Novo canteiro é a ação principal. Seleção liga planta e lista.
-FORM: Quadro de planejamento do mutirão, candidato 4, seeda43a1f6c; código direto nesta sessão, sem preferência permanente inferida.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->
+    <!-- Identificador do projeto original, conferido no build: seeda43a1f6c. -->
     <noscript
       >Ative o JavaScript para editar e calcular o planejamento. Nenhum
       documento é enviado ao servidor.</noscript
     >
     <a class="skip" href="#editor">Ir ao editor</a>
     <header class="masthead">
-      <div>
+      <div class="garden-head">
+        <div class="garden-identity">
+          <span aria-hidden="true" class="garden-mark"
+            ><i></i><i></i><i></i></span
+          ><span>Planejamento de horta</span>
+        </div>
         <h1>Horta em Canteiros</h1>
-        <p>Seu espaço, suas medidas, um plano para levar.</p>
+        <p>
+          Desenhe o terreno, ajuste os espaçamentos e leve a planta para o
+          campo.
+        </p>
       </div>
-      <a href="https://github.com/martinlofranodeoliveira/horta-em-canteiros"
-        >Código aberto pela LOFRANO</a
-      >
+      <img
+        class="garden-photo"
+        src="./assets/horta-editorial.webp"
+        alt=""
+        width="1040"
+        height="465"
+      />
     </header>
     <main id="editor">
       <nav class="toolbar" aria-label="Ações do planejamento">
@@ -79,6 +86,40 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
         ><button id="replace-cancel" type="button">Manter o plano atual</button>
       </section>
       <div class="workspace">
+        <section class="drawing" aria-labelledby="plan-heading">
+          <div class="drawing-heading">
+            <div>
+              <h2 id="plan-heading"></h2>
+              <p id="site-dimensions"></p>
+            </div>
+            <label class="zoom-label" for="zoom"
+              >Visualização<select id="zoom">
+                <option value="1">Ajustar ao espaço</option>
+                <option value="1.5">Ampliar 150%</option>
+                <option value="2">Ampliar 200%</option>
+              </select></label
+            >
+          </div>
+          <dl id="plan-summary" class="plan-summary"></dl>
+          <div
+            class="plan-scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Planta em escala; role horizontalmente quando ampliada"
+          >
+            <div id="plan-canvas"></div>
+          </div>
+          <p class="map-help">
+            Toque em um canteiro ou escolha na lista. Origem (0, 0) no canto
+            superior esquerdo; X para a direita, Y para baixo.
+          </p>
+
+          <div class="list-heading">
+            <h3>Canteiros do planejamento</h3>
+            <a href="#bed-form">Editar medidas</a>
+          </div>
+          <div id="bed-list" class="bed-list"></div>
+        </section>
         <aside class="inspector" aria-label="Medidas e canteiros">
           <form id="bed-form" novalidate>
             <div class="section-heading">
@@ -86,8 +127,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
               <span id="bed-tag"></span>
             </div>
             <p class="form-help">
-              Todas as medidas em centímetros (cm). Use vírgula ou ponto; até
-              uma casa decimal.
+              Medidas em centímetros, com até uma casa decimal.
             </p>
             <label for="bed-label">Nome do canteiro</label
             ><input
@@ -211,41 +251,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
             </form>
           </details>
         </aside>
-        <section class="drawing" aria-labelledby="plan-heading">
-          <div class="drawing-heading">
-            <div>
-              <h2 id="plan-heading"></h2>
-              <p id="site-dimensions"></p>
-            </div>
-            <label class="zoom-label" for="zoom"
-              >Visualização<select id="zoom">
-                <option value="1">Ajustar ao espaço</option>
-                <option value="1.5">Ampliar 150%</option>
-                <option value="2">Ampliar 200%</option>
-              </select></label
-            >
-          </div>
-          <div
-            class="plan-scroll"
-            tabindex="0"
-            role="region"
-            aria-label="Planta em escala; role horizontalmente quando ampliada"
-          >
-            <div id="plan-canvas"></div>
-          </div>
-          <p class="map-help">
-            Toque em um canteiro ou escolha na lista. Origem (0, 0) no canto
-            superior esquerdo; X para a direita, Y para baixo.
-          </p>
-          <p id="plan-summary" class="plan-summary"></p>
-          <h3>Canteiros do planejamento</h3>
-          <div id="bed-list" class="bed-list"></div>
-        </section>
       </div>
       <section class="method" aria-labelledby="method-heading">
-        <h2 id="method-heading">
-          O desenho é uma conta, o cultivo é uma escolha sua.
-        </h2>
+        <h2 id="method-heading">Como ler a planta</h2>
         <p>
           Cada ponto representa um centro de plantio. A primeira posição começa
           no recuo informado; as seguintes avançam pelos espaçamentos entre

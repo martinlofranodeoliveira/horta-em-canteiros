@@ -10,6 +10,7 @@ const files = [
   "src/engine.js",
   "src/plate.js",
   "src/styles.css",
+  "assets/horta-editorial.webp",
   "assets/fonts/atkinson-hyperlegible-next-variable.ttf",
   "assets/fonts/OFL-Atkinson-Hyperlegible-Next.txt",
   "LICENSE",
